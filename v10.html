@@ -223,7 +223,7 @@ if(demo){$('ttl').textContent='연습 · 전송 안 됨';startWorker();fallback(
 else if (!/^[A-Za-z0-9]{6,32}$/.test(STU)) done('!', 'QR을 다시 찍어 주세요.', '', null, true);
 else { startCam(); startWorker(); fetch(API + '?mode=who&stu=' + encodeURIComponent(STU)).then(function (r) { return r.json(); }).then(function (j) {   /* v5 카메라를 먼저 켜고 이름은 따로 */
   if(finished)return;if (!j.name) {blocked=true;stop();return done('!', 'QR을 다시 찍어 주세요.', '등록되지 않은 QR이에요. 쌤께 말씀해 주세요.', null, true);}
-  $('ttl').textContent = j.name + ' 숙제 제출'; showRes(); }).catch(function () {}); }
+  $('ttl').textContent = j.name + ' · 교재 숙제 제출'; showRes(); }).catch(function () {}); }
 /* v10b 원장(12/25 07:55): 쌤이 확인한 결과·메모를 QR을 열면 바로 보여 줌 */
 function showRes(){fetch(API+'?mode=res&stu='+encodeURIComponent(STU)).then(function(r){return r.json()}).then(function(j){
  var L=(j&&j.items)||[];if(!L.length)return;var it=L.filter(function(x){return x.st})[0],nw=L[0],box=$('res'),E=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
