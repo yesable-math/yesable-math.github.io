@@ -397,7 +397,7 @@ $('pick').onchange=async function(){
  STILL=document.createElement('canvas');STILL.width=Math.round(im.width*k);STILL.height=Math.round(im.height*k)
  STILL.getContext('2d').drawImage(im,0,0,STILL.width,STILL.height)
  let w=STILL.width,h=STILL.height
- PTS=[[0,0],[w,0],[w,h],[0,h]];openEd()
+ PTS=[[0,0],[w,0],[w,h],[0,h]];savePage(STILL,PTS,false);OKN=0;LASTQ=null
  }catch{BUSY=false;notice('사진을 열 수 없어요. 다른 사진을 골라요','bad')}finally{URL.revokeObjectURL(url)}
 }
 function magnify([x,y]){
