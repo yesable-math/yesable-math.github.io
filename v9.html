@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>YESABLE 숙제 제출</title>
+<style>
+#pv{position:fixed;inset:0;z-index:50;background:#0d1733;display:none;flex-direction:column}
+#pv .pvh{color:#fff;font:800 20px/1 sans-serif;padding:16px;text-align:center}
+#pv .pvi{flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:0 10px}
+#pv .pvi img{width:100%;max-width:900px;height:auto;background:#fff;border-radius:6px}
+#pv .pvb{display:flex;gap:10px;padding:14px}
+#pv .pvb button{flex:1;font:800 19px/1 sans-serif;padding:18px 8px;border-radius:14px;border:0}
+#pvdel{background:#fff;color:#c0392b} #pvok{background:#c9a43b;color:#13204a}
+#th img{cursor:pointer}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;background:#0d1426;color:#fff;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow:hidden;touch-action:none}
+.hd{position:fixed;top:0;left:0;right:0;z-index:5;background:#14213d;padding:12px 16px 10px;border-bottom:3px solid #c9a227}
+.hd small{display:block;font-size:11px;letter-spacing:2px;color:#c9a227;font-weight:800}
+.hd b{font-size:20px;font-weight:900}
+#stage{position:fixed;left:0;right:0;top:64px;bottom:150px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000}
+#vid,#ov{position:absolute}
+#tip{position:fixed;left:50%;transform:translateX(-50%);bottom:160px;z-index:6;text-align:center;font-size:15px;font-weight:900;padding:6px 14px;border-radius:20px;background:rgba(20,33,61,.78);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#tip.ok{background:rgba(29,107,58,.92)}#tip.bad{background:rgba(180,35,24,.9)}
+.bt{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#14213d;padding:12px 14px 14px}
+.row{display:flex;gap:10px;align-items:center;max-width:560px;margin:0 auto}
+.th{display:flex;gap:6px;overflow-x:auto;flex:1;min-height:56px}
+.th div{position:relative;flex:0 0 auto}.th img{height:56px;border-radius:6px;border:2px solid #c9a227;display:block}
+.th button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#b42318;color:#fff;font-weight:900}
+.shut{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#c9a227;flex:0 0 auto;font-size:16px;font-weight:900;color:#14213d}
+.shut:disabled{background:#59607a;color:#aab}
+.send{display:block;width:100%;max-width:560px;margin:10px auto 0;height:58px;border:0;border-radius:14px;background:#c9a227;color:#14213d;font-size:20px;font-weight:900}
+.send:disabled{background:#3a4360;color:#8f97b3}
+#ed{position:fixed;inset:0;z-index:20;background:#0d1426;display:none;flex-direction:column}
+#ed .t{padding:14px 16px;font-size:19px;font-weight:900;text-align:center;background:#14213d;border-bottom:3px solid #c9a227}
+#edw{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#edc{position:absolute}
+.hdl{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;border:4px solid #fff;background:rgba(47,211,107,.55);touch-action:none;z-index:3}
+#ed .row{padding:12px 14px 16px;max-width:none;width:100%;background:#14213d}
+.b2{flex:1;height:60px;border-radius:14px;font-size:20px;font-weight:900;border:3px solid #fff;background:transparent;color:#fff}
+.b2.y{background:#c9a227;border-color:#c9a227;color:#14213d}
+#msg{position:fixed;inset:0;z-index:30;background:#f6f3ec;color:#14213d;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#msg b{font-size:64px;color:#1d6b3a}#msg p{font-size:24px;font-weight:900;margin-top:10px;line-height:1.5}#msg span{font-size:18px;font-weight:800;margin-top:10px;display:block;line-height:1.5}
+#msg.err b{color:#b42318}
+#msg button{margin-top:22px;height:56px;padding:0 26px;border:0;border-radius:14px;background:#14213d;color:#fff;font-size:19px;font-weight:900}
+</style></head>
+<body>
+<div class="hd"><small>YESABLE ACADEMY</small><b id="ttl">숙제 제출</b></div>
+<div id="stage"><video id="vid" playsinline muted autoplay></video><canvas id="ov"></canvas></div>
+<div id="tip">카메라를 켜는 중…</div>
+<div class="bt">
+  <div class="row"><div class="th" id="th"></div><button class="shut" id="shut" disabled>찍기</button></div>
+  <button class="send" id="send" disabled>전송하고 제출 완료</button>
+</div>
+<div id="ed"><div class="t">초록 점을 종이 네 모서리에 맞춰 주세요</div><div id="edw"><canvas id="edc"></canvas></div>
+  <div class="row"><button class="b2" id="re">다시 찍기</button><button class="b2 y" id="ok">펴서 저장</button></div></div>
+<div id="msg"><b></b><p></p><span></span><button style="display:none"></button></div>
+<script>
+/* YESABLE 숙제 제출 v9 (2026-12-24) — 카메라 안에서 종이 테두리를 '선'으로 찾아(OpenCV, 화면 뒤에서) 맞추고, 네 모서리를 확인·조정한 뒤 반듯하게 펴서 저장 */
+var API = 'https://script.google.com/macros/s/AKfycbwErLJUt4Syuv7G93IIxPwKqd55tOLyJBujTPSyTYN_ipk_RkjvkNBvj61CSXMXc6y6bA/exec';
+var QS = new URLSearchParams(location.search), STU = (QS.get('stu') || '').trim();
+var CV_URL = (location.hostname === 'localhost' && QS.get('cv')) || 'https://cdn.jsdelivr.net/npm/@techstark/opencv-js@4.10.0-release.1/dist/opencv.js';
+var $ = function (i) { return document.getElementById(i); };
+var V = $('vid'), OV = $('ov'), OX = OV.getContext('2d'), SHOTS = [], LIVE = null, OKN = 0, LASTQ = null, BUSY = false, READY = false, WK = null, PEND = {}, RID = 0, WAITING = false;
+var SMQ = null, MISS = 0, LW = 560, lc = document.createElement('canvas'), lx = lc.getContext('2d', { willReadFrequently: true });
+
+function tip(t, c) { var e = $('tip'); if (e.textContent !== t) e.textContent = t; e.className = c || ''; }
+function done(icon, title, sub, btn, err) { var m = $('msg'); m.className = err ? 'err' : ''; m.children[0].textContent = icon; m.children[1].innerHTML = title; m.children[2].innerHTML = sub || ''; var b = m.children[3]; b.style.display = btn ? '' : 'none'; if (btn) { b.textContent = btn[0]; b.onclick = btn[1]; } m.style.display = 'flex'; }
+
+/* ── 화면 뒤 일꾼(OpenCV) ── */
+var WCODE = function () {
+  self.onmessage = function (e) { var m = e.data;
+    if (m.t === 'init') { try { importScripts(m.url); var c = self.cv;
+        var ok = function (cv) { self.CV = cv; postMessage({ t: 'ready' }); };
+        if (c && typeof c.then === 'function') c.then(function (cv) { ok(cv); }); else if (c && c.Mat) ok(c); else c.onRuntimeInitialized = function () { ok(self.cv); };
+      } catch (err) { postMessage({ t: 'err', e: String(err) }); } return; }
+    if (m.t === 'det') { var r = null; try { r = det(m.img, m.g); } catch (err) { r = { q: null, err: String(err) }; } r.t = 'det'; r.id = m.id; postMessage(r); } };
+  function order(p) { var s = p.map(function (q) { return q[0] + q[1]; }), d = p.map(function (q) { return q[1] - q[0]; });
+    return [p[s.indexOf(Math.min.apply(0, s))], p[d.indexOf(Math.min.apply(0, d))], p[s.indexOf(Math.max.apply(0, s))], p[d.indexOf(Math.max.apply(0, d))]]; }
+  function ang(a, b, c) { var x1 = a[0] - b[0], y1 = a[1] - b[1], x2 = c[0] - b[0], y2 = c[1] - b[1]; return Math.acos(Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2) / (Math.hypot(x1, y1) * Math.hypot(x2, y2) + 1e-9)))) * 180 / Math.PI; }
+  function okQ(P) { for (var i = 0; i < 4; i++) { var a = ang(P[(i + 3) % 4], P[i], P[(i + 1) % 4]); if (a < 45 || a > 135) return false; } return true; }
+  function area4(P) { var s = 0; for (var i = 0; i < 4; i++) { var a = P[i], b = P[(i + 1) % 4]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; }
+  /* 경계 그림에서 네모 후보 모으기 */
+  function cands(cv, bin, A0, out) { var cs = new cv.MatVector(), hi = new cv.Mat();
+    cv.findContours(bin, cs, hi, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE);
+    for (var i = 0; i < cs.size(); i++) { var ct = cs.get(i), a = cv.contourArea(ct);
+      if (a > A0 * 0.08) { var hull = new cv.Mat(); cv.convexHull(ct, hull, false, true); var ha = cv.contourArea(hull), pe = cv.arcLength(hull, true), got = false;
+        if (ha < A0 * 0.985) {
+          for (var k = 0.01; k <= 0.1 && !got; k += 0.01) { var ap = new cv.Mat(); cv.approxPolyDP(hull, ap, k * pe, true);
+            if (ap.rows === 4) { var P = []; for (var j = 0; j < 4; j++) P.push([ap.data32S[j * 2], ap.data32S[j * 2 + 1]]); P = order(P);
+              if (okQ(P)) out.push({ q: P, a: area4(P), fill: ha / Math.max(1, area4(P)) }); got = true; }
+            ap.delete(); }
+          if (!got && ha > A0 * 0.2) { var rr = cv.minAreaRect(hull), pts = cv.RotatedRect.points(rr), P2 = order(pts.map(function (p) { return [p.x, p.y]; }));   /* 모서리가 둥글거나 가려진 종이 */
+            if (ha / Math.max(1, area4(P2)) > 0.88) out.push({ q: P2, a: area4(P2), fill: ha / area4(P2) * 0.97 }); } }
+        hull.delete(); }
+      ct.delete(); }
+    cs.delete(); hi.delete(); }
+  /* 흰 틀 네 변 근처에서 종이 테두리 선 찾기(선이 틀의 45% 이상 이어지면 그 변은 맞음) */
+  function fitG(e, G) { var W = e.cols, H = e.rows, d = e.data, x0 = G[0], y0 = G[1], gw = G[2], gh = G[3], bd = Math.round(Math.min(gw, gh) * 0.08), on = function (x, y) { return x >= 0 && y >= 0 && x < W && y < H && d[y * W + x] > 0; };
+    var row = function (yc) { var a = Math.round(x0 + gw * 0.12), b = Math.round(x0 + gw * 0.88), n = 0; for (var x = a; x < b; x++) if (on(x, yc) || on(x, yc - 1) || on(x, yc + 1) || on(x, yc - 2) || on(x, yc + 2)) n++; return n / (b - a); };
+    var col = function (xc) { var a = Math.round(y0 + gh * 0.12), b = Math.round(y0 + gh * 0.88), n = 0; for (var y = a; y < b; y++) if (on(xc, y) || on(xc - 1, y) || on(xc + 1, y) || on(xc - 2, y) || on(xc + 2, y)) n++; return n / (b - a); };
+    var best = function (c, f) { var bv = 0, bp = c; for (var p = Math.round(c - bd); p <= Math.round(c + bd); p++) { var v = f(p); if (v > bv) { bv = v; bp = p; } } return [bp, bv]; };
+    var T = best(y0, row), B = best(y0 + gh, row), L = best(x0, col), R = best(x0 + gw, col), mn = Math.min(T[1], B[1], L[1], R[1]);
+    return { ok: mn >= 0.6, score: mn, q: [[L[0], T[0]], [R[0], T[0]], [R[0], B[0]], [L[0], B[0]]] }; }
+  /* v7 흰 틀 네 변 근처의 긴 선(종이 테두리)을 찾아 네 모서리 만들기 — 비스듬해도, 일부가 가려져도 */
+  function fitL(cv, e, G) { var x0 = G[0], y0 = G[1], gw = G[2], gh = G[3], L = new cv.Mat(), S = [];
+    cv.HoughLinesP(e, L, 1, Math.PI / 180, 30, Math.min(gw, gh) * 0.12, 12);
+    for (var i = 0; i < L.rows; i++) { var a = L.data32S.slice(i * 4, i * 4 + 4); S.push({ p: [a[0], a[1]], q: [a[2], a[3]], len: Math.hypot(a[2] - a[0], a[3] - a[1]), th: Math.atan2(a[3] - a[1], a[2] - a[0]) }); }
+    L.delete();
+    var side = function (hor, c, span) { var bd = (hor ? gh : gw) * 0.14, G2 = S.filter(function (s) { var t = Math.abs(Math.sin(s.th)), mx = (s.p[0] + s.q[0]) / 2, my = (s.p[1] + s.q[1]) / 2;
+        return hor ? t < 0.34 && Math.abs(my - c) < bd && mx > x0 && mx < x0 + gw : t > 0.94 && Math.abs(mx - c) < bd && my > y0 && my < y0 + gh; });
+      var best = null, bv = 0; G2.forEach(function (s) { var dx = s.q[0] - s.p[0], dy = s.q[1] - s.p[1], n = Math.hypot(dx, dy), sup = 0;
+        G2.forEach(function (o) { var d1 = Math.abs((o.p[0] - s.p[0]) * dy - (o.p[1] - s.p[1]) * dx) / n, d2 = Math.abs((o.q[0] - s.p[0]) * dy - (o.q[1] - s.p[1]) * dx) / n; if (d1 < 4 && d2 < 4) sup += o.len; });
+        if (sup > bv) { bv = sup; best = s; } });
+      return best ? { s: best, cov: bv / span } : null; };
+    var T = side(1, y0, gw), B = side(1, y0 + gh, gw), Lf = side(0, x0, gh), R = side(0, x0 + gw, gh);
+    if (!T || !B || !Lf || !R) return null;
+    var cov = Math.min(T.cov, B.cov, Lf.cov, R.cov);
+    var X = function (u, v) { var a = u.s, b = v.s, x1 = a.p[0], y1 = a.p[1], x2 = a.q[0], y2 = a.q[1], x3 = b.p[0], y3 = b.p[1], x4 = b.q[0], y4 = b.q[1], dn = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+      if (Math.abs(dn) < 1e-6) return null; var t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / dn; return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)]; };
+    var P = [X(T, Lf), X(T, R), X(B, R), X(B, Lf)]; if (P.some(function (p) { return !p; })) return null;
+    return { q: P, cov: cov }; }
+  /* v7 흰 틀 각 변 근처에서 '변 전체를 따라 이어지는' 선 찾기(비스듬 ±, 끝이 손가락에 가려도) */
+  function fitS(e, G) { var W = e.cols, H = e.rows, d = e.data, x0 = G[0], y0 = G[1], gw = G[2], gh = G[3];
+    var px = function (x, y) { x = x | 0; y = y | 0; return x >= 0 && y >= 0 && x < W && y < H && d[y * W + x] > 0; };
+    var side = function (hor, c, s0, s1) { var on = hor ? function (u, v) { return px(u, v) || px(u, v - 1) || px(u, v + 1); } : function (v, u) { return px(v, u) || px(v - 1, u) || px(v + 1, u); }; var bd = Math.round((hor ? gh : gw) * 0.13), st = 3, best = [0, c, c];
+      for (var a = c - bd; a <= c + bd; a += st) for (var b = c - bd; b <= c + bd; b += st) { if (Math.abs(a - b) > (s1 - s0) * 0.1) continue; var n = 0, m = 0;
+        for (var u = s0; u <= s1; u += 3) { var t = (u - s0) / (s1 - s0), v = a + (b - a) * t; m++; if (hor ? on(u, v) : on(v, u)) n++; }
+        var cv0 = n / m; if (cv0 > best[0] + 0.001 || (Math.abs(cv0 - best[0]) <= 0.001 && Math.abs(a + b - 2 * c) < Math.abs(best[1] + best[2] - 2 * c))) best = [cv0, a, b]; }
+      return { cov: best[0], l: hor ? [[s0, best[1]], [s1, best[2]]] : [[best[1], s0], [best[2], s1]] }; };
+    var T = side(1, y0, x0 + gw * 0.12, x0 + gw * 0.88), B = side(1, y0 + gh, x0 + gw * 0.12, x0 + gw * 0.88), L = side(0, x0, y0 + gh * 0.12, y0 + gh * 0.88), R = side(0, x0 + gw, y0 + gh * 0.12, y0 + gh * 0.88);
+    var X = function (u, v) { var x1 = u.l[0][0], y1 = u.l[0][1], x2 = u.l[1][0], y2 = u.l[1][1], x3 = v.l[0][0], y3 = v.l[0][1], x4 = v.l[1][0], y4 = v.l[1][1], dn = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+      var t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / dn; return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)]; };
+    return { q: [X(T, L), X(T, R), X(B, R), X(B, L)], cov: Math.min(T.cov, B.cov, L.cov, R.cov), all: [T.cov, R.cov, B.cov, L.cov].map(function (v) { return +v.toFixed(2); }) }; }
+  function det(img, G) { var cv = self.CV, src = cv.matFromImageData(img), g = new cv.Mat(), b = new cv.Mat(), e = new cv.Mat(), A0 = img.width * img.height, k3 = cv.Mat.ones(3, 3, cv.CV_8U), C = [];
+    cv.cvtColor(src, g, cv.COLOR_RGBA2GRAY); var mean = cv.mean(g)[0];
+    var lap = new cv.Mat(), mu = new cv.Mat(), sd = new cv.Mat(); cv.Laplacian(g, lap, cv.CV_64F); cv.meanStdDev(lap, mu, sd); var sharp = sd.data64F[0] * sd.data64F[0]; lap.delete(); mu.delete(); sd.delete();
+    cv.GaussianBlur(g, b, new cv.Size(5, 5), 0);
+    var fit = null, FL = null, ED = null, GB = null, SEG = []; if (G) { cv.Canny(b, e, 25, 80); fit = fitG(e, G); FL = fitS(e, G); var ed = new cv.Mat(); cv.dilate(e, ed, k3); ED = { d: ed.data.slice(), w: ed.cols, h: ed.rows }; ed.delete();
+      var HL = new cv.Mat(); cv.HoughLinesP(e, HL, 1, Math.PI / 180, 40, Math.min(img.width, img.height) * 0.18, 15); for (var si = 0; si < HL.rows; si++) SEG.push(Array.prototype.slice.call(HL.data32S, si * 4, si * 4 + 4)); HL.delete();
+      var tb = new cv.Mat(); var OT = cv.threshold(b, tb, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU); tb.delete(); GB = { d: b.data.slice(), w: b.cols, h: b.rows, t: OT }; }
+    /* 1) 선(경계) — 세 가지 세기로 */
+    [[10, 40], [30, 100], [60, 160]].forEach(function (t) { cv.Canny(b, e, t[0], t[1]); cv.dilate(e, e, k3, new cv.Point(-1, -1), 2); cands(cv, e, A0, C); });
+    /* 2) 밝기(전체·부분) */
+    var t = new cv.Mat(); cv.morphologyEx(b, t, cv.MORPH_CLOSE, cv.Mat.ones(11, 11, cv.CV_8U)); var t2 = new cv.Mat();
+    cv.threshold(t, t2, 0, 255, cv.THRESH_BINARY + cv.THRESH_OTSU); cands(cv, t2, A0, C);
+    cv.adaptiveThreshold(t, t2, 255, cv.ADAPTIVE_THRESH_GAUSSIAN_C, cv.THRESH_BINARY, 51, -4); cv.morphologyEx(t2, t2, cv.MORPH_OPEN, cv.Mat.ones(5, 5, cv.CV_8U)); cands(cv, t2, A0, C);
+    t.delete(); t2.delete(); src.delete(); g.delete(); b.delete(); e.delete(); k3.delete();
+    /* 가장 크고 반듯한 네모(테두리를 꽉 채운 것 우선) */
+    var W0 = img.width, H0 = img.height, bord = function (P) { return P.filter(function (p) { return p[0] <= 4 || p[1] <= 4 || p[0] >= W0 - 5 || p[1] >= H0 - 5; }).length; };
+    C = C.filter(function (c) { return bord(c.q) < 2; });
+    var best = null, bs = 0; C.forEach(function (c) { var s = c.a * Math.min(1, c.fill); if (s > bs) { bs = s; best = c; } });
+    /* v7 흰 틀과 네 모서리가 모두 가까운 네모만 '맞음' */
+    var mt = null, gm = 9;
+    if (G) { var GQ = [[G[0], G[1]], [G[0] + G[2], G[1]], [G[0] + G[2], G[1] + G[3]], [G[0], G[1] + G[3]]];
+      var gd = function (P) { var m = 0; for (var i = 0; i < 4; i++) m = Math.max(m, Math.hypot(P[i][0] - GQ[i][0], P[i][1] - GQ[i][1])); return m / G[2]; };
+      var rect = function (P) { for (var i = 0; i < 4; i++) { var a = ang(P[(i + 3) % 4], P[i], P[(i + 1) % 4]); if (a < 70 || a > 110) return false; } return true; };
+      if (fit && fit.ok) C.push({ q: fit.q, a: area4(fit.q), fill: 0.9, ln: 1 });
+      if (FL && FL.cov >= 0.5) C.push({ q: FL.q, a: area4(FL.q), fill: 0.95, fl: FL.cov, ln: 1 });
+      C.forEach(function (c) { if (c.fill < 0.85 || !rect(c.q)) return; var d = gd(c.q); if (d < gm) { gm = d; mt = c; } }); }
+    if (mt && gm <= 0.2) best = mt; else gm = 9;
+    /* v8 틀 크기와 상관없이 '진짜 종이'로 보이면 맞음: 네 각·마주 보는 변 길이·가로세로 비율·네 변 모두 테두리 선이 이어짐 */
+    var pok = false;
+    if (ED) { var sideCov = function (a, c) { var n = 0, m = 0, L = Math.hypot(c[0] - a[0], c[1] - a[1]), nx = -(c[1] - a[1]) / L, ny = (c[0] - a[0]) / L; for (var t = 0.1; t <= 0.9; t += 3 / L) { m++; for (var o = -5; o <= 5; o++) { var x = Math.round(a[0] + (c[0] - a[0]) * t + nx * o), y = Math.round(a[1] + (c[1] - a[1]) * t + ny * o); if (x >= 0 && y >= 0 && x < ED.w && y < ED.h && ED.d[y * ED.w + x]) { n++; break; } } } return m ? n / m : 0; };
+      var paper = function (P, strict) { for (var i = 0; i < 4; i++) { var a = ang(P[(i + 3) % 4], P[i], P[(i + 1) % 4]); if (a < 55 || a > 125) return false; }
+        var ln = function (i) { var a = P[i], c = P[(i + 1) % 4]; return Math.hypot(c[0] - a[0], c[1] - a[1]); }, t = ln(0), r = ln(1), bt = ln(2), l = ln(3);
+        if (Math.min(t, bt) / Math.max(t, bt) < 0.65 || Math.min(l, r) / Math.max(l, r) < 0.65) return false;
+        var asp = Math.max(t + bt, l + r) / Math.min(t + bt, l + r); if (asp < 1.05 || asp > 1.9) return false;
+        if (area4(P) < A0 * 0.22) return false;
+        if (GB && strict) { var inq = function (x, y, Q) { var c = false; for (var i = 0, j = 3; i < 4; j = i++) { if ((Q[i][1] > y) !== (Q[j][1] > y) && x < (Q[j][0] - Q[i][0]) * (y - Q[i][1]) / (Q[j][1] - Q[i][1]) + Q[i][0]) c = !c; } return c; };
+          var cx = (P[0][0] + P[1][0] + P[2][0] + P[3][0]) / 4, cy = (P[0][1] + P[1][1] + P[2][1] + P[3][1]) / 4, R = P.map(function (p) { return [cx + (p[0] - cx) * 1.12, cy + (p[1] - cy) * 1.12]; });
+          var ni = 0, bi = 0, no = 0, bo = 0; for (var yy = 2; yy < GB.h; yy += 5) for (var xx = 2; xx < GB.w; xx += 5) { var br = GB.d[yy * GB.w + xx] > GB.t;
+            if (inq(xx, yy, P)) { ni++; if (br) bi++; } else if (inq(xx, yy, R)) { no++; if (br) bo++; } }
+          var fi = ni ? bi / ni : 0, fo = no ? bo / no : 0; if (fi < 0.85 || (no > 20 && fi - fo < 0.3)) return false; P.sc = fi - fo; }   /* v9 안쪽은 밝은 종이, 바깥 띠는 덜 밝아야 */
+        var cs = [0, 1, 2, 3].map(function (j) { return sideCov(P[j], P[(j + 1) % 4]); }); return Math.min.apply(0, cs) >= 0.4 && (cs[0] + cs[1] + cs[2] + cs[3]) / 4 >= 0.65; };
+      /* v9 긴 직선 4개(가로 2·세로 2)로 종이 네모 만들기 — 바닥과 섞여 윤곽이 새도 테두리 선으로 잡음 */
+      var Ls = SEG.map(function (a) { var th = Math.atan2(a[3] - a[1], a[2] - a[0]); return { p: [a[0], a[1]], q: [a[2], a[3]], len: Math.hypot(a[2] - a[0], a[3] - a[1]), h: Math.abs(Math.sin(th)) < 0.42, v: Math.abs(Math.cos(th)) < 0.42 }; }).sort(function (a, b) { return b.len - a.len; });
+      var uniq = function (A, hz) { var out = []; A.forEach(function (l) { var c = hz ? (l.p[1] + l.q[1]) / 2 : (l.p[0] + l.q[0]) / 2; if (!out.some(function (o) { return Math.abs((hz ? (o.p[1] + o.q[1]) / 2 : (o.p[0] + o.q[0]) / 2) - c) < 8; })) out.push(l); }); return out; };
+      var Hs = uniq(Ls.filter(function (l) { return l.h; }), 1).slice(0, 14), Vs = uniq(Ls.filter(function (l) { return l.v; }), 0).slice(0, 14);
+      var XX = function (a, b) { var x1 = a.p[0], y1 = a.p[1], x2 = a.q[0], y2 = a.q[1], x3 = b.p[0], y3 = b.p[1], x4 = b.q[0], y4 = b.q[1], dn = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4); if (Math.abs(dn) < 1e-6) return null; var t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / dn; return [x1 + t * (x2 - x1), y1 + t * (y2 - y1)]; };
+      var my = function (l) { return (l.p[1] + l.q[1]) / 2; }, mx = function (l) { return (l.p[0] + l.q[0]) / 2; };
+      for (var i1 = 0; i1 < Hs.length; i1++) for (var i2 = 0; i2 < Hs.length; i2++) { if (my(Hs[i2]) - my(Hs[i1]) < H0 * 0.3) continue;
+        for (var j1 = 0; j1 < Vs.length; j1++) for (var j2 = 0; j2 < Vs.length; j2++) { if (mx(Vs[j2]) - mx(Vs[j1]) < W0 * 0.3) continue;
+          var Q = [XX(Hs[i1], Vs[j1]), XX(Hs[i1], Vs[j2]), XX(Hs[i2], Vs[j2]), XX(Hs[i2], Vs[j1])]; if (Q.some(function (p) { return !p || p[0] < 0 || p[1] < 0 || p[0] > W0 || p[1] > H0; })) continue;
+          C.push({ q: Q, a: area4(Q), fill: 1, ln: 1 }); } }
+      var pb = null; C.forEach(function (c) { if (c.fill < 0.85 || bord(c.q) > 0) return; if (paper(c.q, true) || (!c.ln && paper(c.q, false))) { c.sc = c.q.sc || 0.45; c.s2 = c.a * c.sc * c.sc; if (!pb || c.s2 > pb.s2) pb = c; } });   /* v9 바깥보다 안쪽이 확실히 밝은(=진짜 종이) 네모 우선 */
+      /* v9 네 변을 '밝은 종이 ↔ 어두운 바닥' 경계에 딱 붙이기 */
+      if (pb && GB) { var Pq = pb.q, cx0 = (Pq[0][0] + Pq[1][0] + Pq[2][0] + Pq[3][0]) / 4, cy0 = (Pq[0][1] + Pq[1][1] + Pq[2][1] + Pq[3][1]) / 4;
+        var px = function (x, y) { x = Math.max(0, Math.min(GB.w - 1, x | 0)); y = Math.max(0, Math.min(GB.h - 1, y | 0)); return GB.d[y * GB.w + x]; };
+        var Lr = [0, 1, 2, 3].map(function (j) { var a = Pq[j], c = Pq[(j + 1) % 4], L = Math.hypot(c[0] - a[0], c[1] - a[1]), nx = -(c[1] - a[1]) / L, ny = (c[0] - a[0]) / L;
+          if ((cx0 - a[0]) * nx + (cy0 - a[1]) * ny < 0) { nx = -nx; ny = -ny; }   /* 안쪽 방향 */
+          var R0 = Math.round(Math.min(W0, H0) * 0.1), best2 = [-1e9, 0, 0];
+          for (var o1 = -R0; o1 <= R0; o1 += 3) for (var o2 = -R0; o2 <= R0; o2 += 3) { var sc = 0, m = 0;
+            for (var t = 0.08; t <= 0.92; t += 0.04) { var o = o1 + (o2 - o1) * t, x = a[0] + (c[0] - a[0]) * t + nx * o, y = a[1] + (c[1] - a[1]) * t + ny * o; var dv = px(x + nx * 3, y + ny * 3) - px(x - nx * 3, y - ny * 3); sc += dv > 6 ? Math.min(dv, 60) : (dv < -6 ? -20 : 0); m++; }
+            sc = sc / m - Math.abs(o1 + o2) * 0.02; if (sc > best2[0]) best2 = [sc, o1, o2]; }
+          return { p: [a[0] + nx * best2[1], a[1] + ny * best2[1]], q: [c[0] + nx * best2[2], c[1] + ny * best2[2]], s: best2[0] }; });
+        if (Lr.every(function (l) { return l.s > 8; })) { var Qn = [XX(Lr[3], Lr[0]), XX(Lr[0], Lr[1]), XX(Lr[1], Lr[2]), XX(Lr[2], Lr[3])];
+          if (Qn.every(function (p) { return p && p[0] > -5 && p[1] > -5 && p[0] < W0 + 5 && p[1] < H0 + 5; })) pb = { q: Qn, a: area4(Qn), fill: 1 }; } }
+      if (pb) { best = pb; pok = true; } else if (gm <= 0.2 && paper(best.q, true)) pok = true; else gm = 9; }   /* v9 진짜 종이 테두리를 먼저 · 틀 선만 맞은 건 종이 검사까지 통과해야 */
+    return { q: best ? best.q : null, ratio: best ? best.a / A0 : 0, gm: gm, pok: pok, mean: mean, sharp: sharp, w: img.width, h: img.height, n: C.length, fit: fit }; }
+};
+function startWorker() {
+  try { WK = new Worker(URL.createObjectURL(new Blob(['(' + WCODE.toString() + ')()'], { type: 'text/javascript' }))); } catch (e) { WK = null; return; }
+  WK.onmessage = function (e) { var m = e.data;
+    if (m.t === 'ready') { READY = true; return; }
+    if (m.t === 'err') { WK = null; return; }
+    if (m.t === 'det' && PEND[m.id]) { var f = PEND[m.id]; delete PEND[m.id]; f(m); } };
+  WK.onerror = function () { WK = null; };
+  WK.postMessage({ t: 'init', url: new URL(CV_URL, location.href).href });
+}
+function detectImg(c, G) { return new Promise(function (ok) { if (!WK || !READY) return ok(null); var id = ++RID, img = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height);
+  PEND[id] = ok; WK.postMessage({ t: 'det', id: id, img: img, g: G || null }, [img.data.buffer]); setTimeout(function () { if (PEND[id]) { delete PEND[id]; ok(null); } }, 4000); }); }
+
+/* ── 학생 확인 → 카메라 ── */
+if (!/^[A-Za-z0-9]{6,32}$/.test(STU)) done('!', 'QR을 다시 찍어 주세요.', '계속 안 되면 쌤께 말씀해 주세요.', null, true);
+else { startCam(); startWorker(); fetch(API + '?mode=who&stu=' + encodeURIComponent(STU)).then(function (r) { return r.json(); }).then(function (j) {   /* v5 카메라를 먼저 켜고 이름은 따로 */
+  if (!j.name) return done('!', 'QR을 다시 찍어 주세요.', '등록되지 않은 QR이에요. 쌤께 말씀해 주세요.', null, true);
+  $('ttl').textContent = j.name + ' 숙제 제출'; }).catch(function () {}); }
+window.addEventListener('pagehide', function () { try { V.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} });
+var CAMT = null, LOOPON = false, NEEDCHG = false, CHGN = 0, LASTOK = Date.now();
+function startCam() {
+  clearTimeout(CAMT); CAMT = setTimeout(function () { if (!V.videoWidth) done('📷', '카메라가 켜지지 않았어요.', '다른 앱이나 다른 탭에서 카메라를 쓰고 있으면 닫고<br>아래 버튼을 눌러 주세요.', ['카메라 다시 켜기', function () { $('msg').style.display = 'none'; try { V.srcObject && V.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} startCam(); }], true); }, 7000);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return done('!', '카메라를 쓸 수 없는 브라우저예요.', '크롬이나 삼성 인터넷으로 열어 주세요.', null, true);
+  navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } } })
+    .then(function (s) { V.srcObject = s; V.onloadedmetadata = function () { clearTimeout(CAMT); var pp = V.play(); if (pp && pp.catch) pp.catch(function () {}); fit(); $('shut').disabled = false; if (!LOOPON) { LOOPON = true; loop(); } }; })
+    .catch(function () { done('📷', '카메라 사용을 허용해 주세요.', '주소창 옆 자물쇠 → 권한 → 카메라 허용 후<br>다시 열어 주세요.', ['다시 시도', function () { location.reload(); }], true); });
+}
+function fit() { var r = $('stage').getBoundingClientRect(), k = Math.min(r.width / V.videoWidth, r.height / V.videoHeight), w = Math.round(V.videoWidth * k), h = Math.round(V.videoHeight * k);
+  [V, OV].forEach(function (e) { e.style.width = w + 'px'; e.style.height = h + 'px'; }); OV.width = w; OV.height = h; }
+window.addEventListener('resize', function () { if (V.videoWidth) fit(); });
+
+function judge(r) {
+  if (!READY) return ['준비 중… 잠깐만요', ''];
+  if (!r) return ['종이를 흰 틀에 맞추면 자동으로 찍혀요', ''];
+  if (r.mean < 55) return ['너무 어두워요', 'bad'];
+  if (!r.q || r.ratio < 0.25) return ['종이를 흰 틀에 맞추면 자동으로 찍혀요', ''];
+  var m = 4, out = r.q.some(function (p) { return p[0] <= m || p[1] <= m || p[0] >= r.w - 1 - m || p[1] >= r.h - 1 - m; });
+  if (out) return ['조금만 멀리', 'bad'];
+
+  if (r.sharp < 20) return ['흔들려요. 잠깐 멈춰요', 'bad'];
+  if (!(r.gm <= 0.15) && !r.pok) return ['종이를 흰 틀 안에 크게 보이게 맞춰요', 'bad'];
+  return ['딱 맞아요! 그대로…', 'ok'];
+}
+function loop() {
+  if (!BUSY && $('ed').style.display !== 'flex' && READY && !WAITING && V.videoWidth) {
+    lc.width = LW; lc.height = Math.round(V.videoHeight * LW / V.videoWidth); lx.drawImage(V, 0, 0, lc.width, lc.height); WAITING = true;
+    detectImg(lc, guideRect(lc.width, lc.height)).then(function (r) { WAITING = false;
+      if (BUSY || $('ed').style.display === 'flex') return;
+      if (r && r.q && SMQ && r.q.every(function (p, i) { return Math.abs(p[0] - SMQ[i][0]) < 25 && Math.abs(p[1] - SMQ[i][1]) < 25; })) r.q = r.q.map(function (p, i) { return [SMQ[i][0] * 0.5 + p[0] * 0.5, SMQ[i][1] * 0.5 + p[1] * 0.5]; });
+      if (r && r.q) { SMQ = r.q; MISS = 0; } else if (r && SMQ && ++MISS <= 3) { r.q = SMQ; r.ratio = r.ratio || 0.3; r.gm = 9; r.pok = false; } else SMQ = null;
+      var j = judge(r), k = OV.width / LW; OX.clearRect(0, 0, OV.width, OV.height);
+      if (!(r && r.q) || j[1] !== 'ok') guide(r && r.q ? 0.5 : 1);
+      if (r && r.q && r.ratio >= 0.25) { OX.lineWidth = 5; OX.strokeStyle = j[1] === 'ok' ? '#2fd36b' : '#ffb020'; OX.fillStyle = j[1] === 'ok' ? 'rgba(47,211,107,.2)' : 'rgba(255,176,32,.12)';
+        OX.beginPath(); r.q.forEach(function (p, i) { OX[i ? 'lineTo' : 'moveTo'](p[0] * k, p[1] * k); }); OX.closePath(); OX.fill(); OX.stroke(); }
+      if (j[1] === 'ok') LASTOK = Date.now(); else if (Date.now() - LASTOK > 6000 && !NEEDCHG && !j[1]) j = ['잘 안 잡히면 어두운 책상 위에 놓아요', j[1]];   /* 흰 종이·흰 바닥은 테두리가 안 보임 */
+      tip(j[0], j[1]); LIVE = r && r.q ? r : null;
+      var good = j[1] === 'ok';
+      if (good && LASTQ) { var mv = 0; r.q.forEach(function (p, i) { mv = Math.max(mv, Math.abs(p[0] - LASTQ[i][0]), Math.abs(p[1] - LASTQ[i][1])); }); OKN = mv <= 18 ? OKN + 1 : 0; } else OKN = 0;
+      if (NEEDCHG) { if (good) OKN = 0; else if (++CHGN >= 3) { NEEDCHG = false; CHGN = 0; } }   /* 같은 쪽 다시 찍지 않기: 한 번 틀에서 벗어나야 다음 촬영 */
+      LASTQ = good ? r.q : null;
+      if (OKN >= 2) { OKN = 0; autoSave(r.q); } });   /* v9 초록이 되면 바로(약 0.2초) */
+  } else if (!READY && $('ed').style.display !== 'flex' && !BUSY && OV.width) { OX.clearRect(0, 0, OV.width, OV.height); guide(); tip('준비 중… 잠깐만요'); }
+  setTimeout(loop, 90);
+}
+$('shut').onclick = function () { take(); };
+/* 자동: 맞으면 그대로 찍어 펴서 저장 → 바로 다음 쪽 */
+function autoSave(q) {
+  if (BUSY || !V.videoWidth) return; BUSY = true; tip('찰칵!', 'ok');
+  var vw = V.videoWidth, vh = V.videoHeight, s = Math.min(1, 2400 / Math.max(vw, vh)), st = document.createElement('canvas'); st.width = Math.round(vw * s); st.height = Math.round(vh * s); st.getContext('2d').drawImage(V, 0, 0, st.width, st.height);
+  var k = st.width / LW, P = q.map(function (p) { return [p[0] * k, p[1] * k]; });
+  OX.fillStyle = 'rgba(255,255,255,.7)'; OX.fillRect(0, 0, OV.width, OV.height);   /* 찰칵 번쩍 */
+  setTimeout(function () { SHOTS.push(warp(st, P)); draw(); OKN = 0; LASTQ = null; SMQ = null; NEEDCHG = true; CHGN = 0; tip(SHOTS.length + '쪽 저장! 다음 쪽을 맞추거나 [전송]', 'ok');
+    setTimeout(function () { BUSY = false; }, 600); }, 30);   /* 같은 쪽을 또 찍지 않게 1.5초 쉼 */
+}
+/* 흰 틀(문제집 한 쪽 비율 1:1.37) — 종이를 못 잡아도 여기에 맞추면 그대로 펴짐 */
+function guideRect(w, h) { var gh = h * 0.8, gw = gh / 1.37; if (gw > w * 0.9) { gw = w * 0.9; gh = gw * 1.37; } return [(w - gw) / 2, Math.max(4, (h - gh) / 2 - h * 0.04), gw, gh]; }   /* v7 아래 안내 글에 틀이 가리지 않게 */
+function guide(a) { var G = guideRect(OV.width, OV.height), L = Math.min(G[2], G[3]) * 0.12; OX.save(); OX.globalAlpha = a == null ? 1 : a; OX.strokeStyle = '#fff'; OX.lineWidth = 2; OX.setLineDash([8, 8]); OX.strokeRect(G[0], G[1], G[2], G[3]); OX.setLineDash([]); OX.lineWidth = 6;
+  [[G[0], G[1], 1, 1], [G[0] + G[2], G[1], -1, 1], [G[0] + G[2], G[1] + G[3], -1, -1], [G[0], G[1] + G[3], 1, -1]].forEach(function (c) { OX.beginPath(); OX.moveTo(c[0] + c[2] * L, c[1]); OX.lineTo(c[0], c[1]); OX.lineTo(c[0], c[1] + c[3] * L); OX.stroke(); }); OX.restore(); }
+
+/* ── 찍기 → 모서리 확인 ── */
+var STILL = null, PTS = null, EK = 1;
+function take() {
+  if (BUSY || !V.videoWidth) return; BUSY = true; tip('찰칵!', 'ok');
+  var vw = V.videoWidth, vh = V.videoHeight, s = Math.min(1, 2400 / Math.max(vw, vh)); STILL = document.createElement('canvas'); STILL.width = Math.round(vw * s); STILL.height = Math.round(vh * s);
+  STILL.getContext('2d').drawImage(V, 0, 0, STILL.width, STILL.height);
+  var base = LIVE && LIVE.q ? LIVE.q.map(function (p) { return [p[0] * STILL.width / LW, p[1] * STILL.width / LW]; }) : null;
+  var sm = document.createElement('canvas'), ss = 800 / Math.max(STILL.width, STILL.height); sm.width = Math.round(STILL.width * ss); sm.height = Math.round(STILL.height * ss); sm.getContext('2d').drawImage(STILL, 0, 0, sm.width, sm.height);
+  detectImg(sm).then(function (r) {
+    if (r && r.q && r.ratio > 0.25) PTS = r.q.map(function (p) { return [p[0] / ss, p[1] / ss]; });
+    else if (base && LIVE.ratio > 0.25) PTS = base;
+    else { var G = guideRect(STILL.width, STILL.height); PTS = [[G[0], G[1]], [G[0] + G[2], G[1]], [G[0] + G[2], G[1] + G[3]], [G[0], G[1] + G[3]]]; }
+    openEd(); });
+}
+function openEd() {
+  var ed = $('ed'); ed.style.display = 'flex'; var wr = $('edw').getBoundingClientRect(), c = $('edc');
+  EK = Math.min((wr.width - 40) / STILL.width, (wr.height - 40) / STILL.height); c.width = Math.round(STILL.width * EK); c.height = Math.round(STILL.height * EK);
+  c.style.left = Math.round((wr.width - c.width) / 2) + 'px'; c.style.top = Math.round((wr.height - c.height) / 2) + 'px';
+  [].slice.call(document.querySelectorAll('.hdl')).forEach(function (h) { h.remove(); });
+  PTS.forEach(function (p, i) { var h = document.createElement('div'); h.className = 'hdl'; h.dataset.i = i; $('edw').appendChild(h);
+    h.onpointerdown = function (e) { h.setPointerCapture(e.pointerId); h.onpointermove = function (ev) { var cr = c.getBoundingClientRect();
+      PTS[i] = [Math.max(0, Math.min(STILL.width, (ev.clientX - cr.left) / EK)), Math.max(0, Math.min(STILL.height, (ev.clientY - cr.top) / EK))]; drawEd(); }; };
+    h.onpointerup = h.onpointercancel = function () { h.onpointermove = null; }; });
+  drawEd();
+}
+function drawEd() {
+  var c = $('edc'), x = c.getContext('2d'); x.drawImage(STILL, 0, 0, c.width, c.height);
+  x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); x.rect(0, 0, c.width, c.height); PTS.slice().reverse().forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](p[0] * EK, p[1] * EK); }); x.closePath(); x.fill('evenodd');
+  x.lineWidth = 4; x.strokeStyle = '#2fd36b'; x.beginPath(); PTS.forEach(function (p, i) { x[i ? 'lineTo' : 'moveTo'](p[0] * EK, p[1] * EK); }); x.closePath(); x.stroke();
+  var ox = parseFloat(c.style.left), oy = parseFloat(c.style.top);
+  [].slice.call(document.querySelectorAll('.hdl')).forEach(function (h) { var p = PTS[+h.dataset.i]; h.style.left = (ox + p[0] * EK) + 'px'; h.style.top = (oy + p[1] * EK) + 'px'; });
+}
+$('re').onclick = function () { $('ed').style.display = 'none'; BUSY = false; OKN = 0; LASTQ = null; };
+$('ok').onclick = function () {
+  var b = this; b.disabled = true; b.textContent = '펴는 중…';
+  setTimeout(function () { var u = warp(STILL, PTS); SHOTS.push(u); draw(); $('ed').style.display = 'none'; b.disabled = false; b.textContent = '펴서 저장'; BUSY = false; OKN = 0; LASTQ = null;
+    tip(SHOTS.length + '쪽 저장! 다음 쪽을 찍거나 [전송]', 'ok'); }, 20);
+};
+
+/* ── 반듯하게 펴기 ── */
+function homog(src, dst) { var A = [], b = [];
+  for (var i = 0; i < 4; i++) { var x = src[i][0], y = src[i][1], u = dst[i][0], v = dst[i][1];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u); A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v); }
+  for (var c = 0; c < 8; c++) { var mx = c; for (var r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[mx][c])) mx = r; var t = A[c]; A[c] = A[mx]; A[mx] = t; t = b[c]; b[c] = b[mx]; b[mx] = t;
+    for (r = 0; r < 8; r++) if (r !== c) { var f = A[r][c] / A[c][c]; for (var k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; } }
+  var h = b.map(function (v, i) { return v / A[i][i]; }); h.push(1); return h; }
+function warp(src, P) {
+  var dd = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }, W = Math.max(dd(P[0], P[1]), dd(P[3], P[2])), H = Math.max(dd(P[0], P[3]), dd(P[1], P[2])), r0 = W / H;
+  if (r0 > 0.6 && r0 < 0.92) H = W * 1.37; else if (r0 > 1.09 && r0 < 1.66) W = H * 1.37;   /* 문제집 쪽 비율(약 1:1.37) */
+  var s = Math.min(1700 / Math.max(W, H), 2); W = Math.round(W * s); H = Math.round(H * s);
+  var sw = src.width, sh = src.height, S = src.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, sw, sh).data, Hm = homog([[0, 0], [W, 0], [W, H], [0, H]], P);
+  var oc = document.createElement('canvas'); oc.width = W; oc.height = H; var ox = oc.getContext('2d'), O = ox.createImageData(W, H), D = O.data;
+  for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) { var z = Hm[6] * x + Hm[7] * y + 1, u = (Hm[0] * x + Hm[1] * y + Hm[2]) / z, v = (Hm[3] * x + Hm[4] * y + Hm[5]) / z;
+    var ui = u | 0, vi = v | 0; if (ui < 0) ui = 0; else if (ui > sw - 2) ui = sw - 2; if (vi < 0) vi = 0; else if (vi > sh - 2) vi = sh - 2;
+    var fx = u - ui, fy = v - vi; if (fx < 0) fx = 0; if (fy < 0) fy = 0; if (fx > 1) fx = 1; if (fy > 1) fy = 1;
+    var i0 = (vi * sw + ui) * 4, i1 = i0 + 4, i2 = i0 + sw * 4, i3 = i2 + 4, di = (y * W + x) * 4;
+    for (var c = 0; c < 3; c++) D[di + c] = (S[i0 + c] * (1 - fx) + S[i1 + c] * fx) * (1 - fy) + (S[i2 + c] * (1 - fx) + S[i3 + c] * fx) * fy;
+    D[di + 3] = 255; }
+  ox.putImageData(O, 0, 0); scan(oc); return oc.toDataURL('image/jpeg', 0.8);
+}
+/* v9 스캔처럼: 그림자·누런 빛을 없애 종이는 하얗게, 글씨·빨간 펜은 또렷하게 */
+function scan(oc) { var W = oc.width, H = oc.height, x = oc.getContext('2d', { willReadFrequently: true });
+  var sw = Math.max(8, Math.round(W / 28)), sh = Math.max(8, Math.round(H / 28)), b = document.createElement('canvas'); b.width = sw; b.height = sh; var bx = b.getContext('2d', { willReadFrequently: true });
+  bx.imageSmoothingQuality = 'high'; bx.drawImage(oc, 0, 0, sw, sh);
+  var bd = bx.getImageData(0, 0, sw, sh), d0 = bd.data, d1 = new Uint8ClampedArray(d0.length);
+  for (var yy = 0; yy < sh; yy++) for (var xx = 0; xx < sw; xx++) for (var c = 0; c < 3; c++) { var m = 0;   /* 주변에서 가장 밝은 값 = 종이 바탕(글씨가 섞여도 바탕을 잡음) */
+    for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) { var X = Math.min(sw - 1, Math.max(0, xx + dx)), Y = Math.min(sh - 1, Math.max(0, yy + dy)); var v = d0[(Y * sw + X) * 4 + c]; if (v > m) m = v; }
+    d1[(yy * sw + xx) * 4 + c] = m; d1[(yy * sw + xx) * 4 + 3] = 255; }
+  bd.data.set(d1); bx.putImageData(bd, 0, 0);
+  var bg = document.createElement('canvas'); bg.width = W; bg.height = H; var gx = bg.getContext('2d', { willReadFrequently: true }); gx.imageSmoothingQuality = 'high'; gx.drawImage(b, 0, 0, W, H);
+  var G = gx.getImageData(0, 0, W, H).data, I = x.getImageData(0, 0, W, H), D = I.data;
+  for (var i = 0; i < D.length; i += 4) for (var k = 0; k < 3; k++) { var t = D[i + k] / Math.max(40, G[i + k]); t = t >= 0.96 ? 1 : Math.pow(t / 0.96, 1.3);   /* 연필 글씨가 날아가지 않게 약하게 */ D[i + k] = t * 255; }
+  x.putImageData(I, 0, 0); }
+function draw() {
+  $('th').innerHTML = SHOTS.map(function (u, i) { return '<div><img src="' + u + '"><button data-x="' + i + '">✕</button></div>'; }).join('');
+  [].forEach.call(document.querySelectorAll('#th img'), function (im, i) { im.onclick = function () { view(i); }; });
+  [].forEach.call(document.querySelectorAll('[data-x]'), function (b) { b.onclick = function () { SHOTS.splice(+b.dataset.x, 1); draw(); }; });
+  $('send').disabled = !SHOTS.length; $('send').textContent = SHOTS.length ? SHOTS.length + '장 전송하고 제출 완료' : '전송하고 제출 완료';
+}
+/* v9 찍은 사진 눌러서 크게 보기 → 잘 찍혔는지 확인 · 다시 찍기 */
+function view(i) { var v = document.getElementById('pv'); if (!v) { v = document.createElement('div'); v.id = 'pv'; document.body.appendChild(v); }
+  BUSY = true; v.innerHTML = '<div class="pvh">' + (i + 1) + '쪽 / ' + SHOTS.length + '쪽</div><div class="pvi"><img src="' + SHOTS[i] + '"></div><div class="pvb"><button id="pvdel">지우고 다시 찍기</button><button id="pvok">잘 찍혔어요</button></div>';
+  v.style.display = 'flex'; var close = function () { v.style.display = 'none'; BUSY = false; OKN = 0; LASTQ = null; NEEDCHG = false; };
+  $('pvok').onclick = close; $('pvdel').onclick = function () { SHOTS.splice(i, 1); draw(); close(); tip('다시 맞추면 자동으로 찍혀요', 'ok'); }; }
+$('send').onclick = function () {
+  if (!SHOTS.length) return; var b = this; b.disabled = true; b.textContent = '보내는 중…';
+  fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ stu: STU, imgs: SHOTS }) })
+    .then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) throw new Error(j.error || '전송 실패');
+      try { V.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+      done('✓', '제출 완료!', j.at + ' · 사진 ' + j.n + '장<br>쌤이 확인할게요. 수고했어요 😊');
+    }).catch(function (e) { b.disabled = false; b.textContent = '다시 전송하기'; tip(e.message || '전송하지 못했어요. 다시 눌러 주세요', 'bad'); });
+};
+</script>
+</body></html>
